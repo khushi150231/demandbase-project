@@ -1,9 +1,5 @@
 # MarketPulse — Implementation Plan
 
-> Practical development plan derived from the MarketPulse problem statement
-> and the system architecture documented in `architecture.md`.
-> **Required stack:** MERN (MongoDB, Express.js, React.js, Node.js).
-
 ## 1. Stack decision
 
 The problem statement mandates the MERN stack. Use React.js, Node.js,
