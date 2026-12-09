@@ -1,8 +1,5 @@
 # MarketPulse — Implementation Plan
 
-> Step-by-step development guide based on the MarketPulse problem statement and `architecture.md`.  
-> **Required stack:** MERN — MongoDB, Express.js, React.js, Node.js.
-
 ## 1. Purpose and stack decision
 
 This document converts the project requirements into an actionable development sequence. It is a plan, not a claim that the application has already been implemented.
