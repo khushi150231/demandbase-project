@@ -998,3 +998,279 @@ companies. 6. Sales representative performance.
 -   **Conversion rate:** converted leads divided by total leads,
     multiplied by 100; return zero when the denominator is zero.
 -   **Revenue pipeline:** sum of estimated values for open
+    opportunities. The project team must define exactly which lead
+    stages count as open and ensure `estimatedValue` is populated
+    consistently.
+
+Apply authorization filters before aggregation so users cannot infer
+data outside their scope.
+
+## 12. Real-Time Notification Architecture
+
+-   The Express HTTP server and Socket.IO server should share the same
+    underlying HTTP server.
+-   Authenticate socket connections using the same identity model as the
+    API.
+-   Join each authenticated socket to a user-specific room, such as
+    `user:<userId>`.
+-   When a notification event occurs, first persist the notification in
+    MongoDB.
+-   Then emit the saved notification to the recipient's room.
+-   The frontend updates its notification indicator and notification
+    list.
+-   On reconnect, the client fetches unread/recent notifications from
+    the REST API.
+
+Socket events can use a consistent naming convention such as: -
+`notification:new` - `notification:read`
+
+Do not treat socket delivery as the only storage mechanism.
+
+## 13. Security Architecture
+
+Minimum controls based on the project statement and implementation best
+practices:
+
+1.  Hash passwords with bcrypt; never store plaintext passwords.
+2.  Sign and verify JWTs using a secret stored in environment variables.
+3.  Use short, appropriate token lifetimes and define a
+    logout/revocation strategy.
+4.  Protect every private API with authentication middleware.
+5.  Enforce role and record-level authorization on the backend.
+6.  Validate and sanitize incoming data before database writes.
+7.  Validate MongoDB ObjectIds before querying by ID.
+8.  Use Mongoose schema validation and unique indexes where appropriate.
+9.  Do not expose password hashes or sensitive internal fields in API
+    responses.
+10. Store secrets and database credentials only in environment
+    variables.
+11. Configure CORS for known frontend origins.
+12. Apply request size limits and sensible rate limits, especially on
+    authentication and public tracking endpoints.
+13. Restrict upload file types and sizes if Multer is used.
+14. Avoid logging passwords, JWTs, or sensitive visitor metadata.
+15. Use HTTPS in deployed environments.
+
+The project statement requires secure authentication, protected APIs,
+input validation, RBAC, and environment-based secrets. Additional
+controls above are recommended engineering safeguards.
+
+## 14. Reliability, Performance, and Maintainability
+
+-   Use server-side pagination for large lists.
+-   Add indexes for frequently filtered and sorted fields.
+-   Use MongoDB aggregation for dashboard analytics.
+-   Avoid unnecessary API calls and React re-renders.
+-   Debounce search inputs.
+-   Use centralized error handling and consistent status codes.
+-   Handle missing records and invalid ObjectIds explicitly.
+-   Make activity ingestion duplicate-safe.
+-   Keep business logic in services rather than controllers or routes.
+-   Use timestamps consistently.
+-   Prefer archive/soft-delete behavior where historical reporting
+    depends on retained records.
+-   Keep API and frontend error states understandable to users.
+
+## 15. Environment Configuration
+
+Example backend `.env.example`:
+
+``` dotenv
+NODE_ENV=development
+PORT=5000
+MONGODB_URI=mongodb://127.0.0.1:27017/marketpulse
+JWT_SECRET=replace_with_a_long_random_secret
+JWT_EXPIRES_IN=1d
+CLIENT_ORIGIN=http://localhost:5173
+```
+
+Example frontend `.env.example`:
+
+``` dotenv
+VITE_API_BASE_URL=http://localhost:5000/api
+VITE_SOCKET_URL=http://localhost:5000
+```
+
+These are example variable names, not real credentials. Do not commit an
+actual `.env` file or secrets to GitHub.
+
+## 16. Testing Strategy
+
+Use Postman for backend API testing as required by the PS. Add automated
+tests where practical.
+
+### 16.1 Authentication and authorization
+
+-   Valid and invalid registration data.
+-   Correct and incorrect login credentials.
+-   Missing, invalid, and expired JWTs.
+-   Access denied for disallowed roles.
+-   Resource-level access denied for unassigned records.
+-   Password hash never appears in API responses.
+
+### 16.2 Business modules
+
+-   Company create/read/update/archive.
+-   Search, filters, sort, and pagination.
+-   Contact-to-company association.
+-   Lead creation, assignment, and stage changes.
+-   Activity event recording and company association.
+-   Duplicate activity event does not score twice.
+-   Intent score normalization and classification at boundaries 39/40
+    and 69/70.
+-   Campaign audience filtering and account association.
+-   Campaign analytics and conversion-rate denominator.
+-   Task creation, assignment, due date, and completion.
+-   Notification persistence and socket delivery.
+
+### 16.3 Dashboard and frontend
+
+-   Aggregation results match seeded database records.
+-   Role-scoped metrics do not leak other teams' data.
+-   Loading, empty, success, and API-failure states render correctly.
+-   Forms show meaningful validation feedback.
+-   Responsive layout and navigation are checked.
+
+## 17. Deployment Architecture
+
+The PS requires a deployed application but does not prescribe a hosting
+provider. A deployment can use: - A static frontend host for the React
+build. - A Node.js-compatible application host for Express and
+Socket.IO. - MongoDB Atlas or another reachable MongoDB deployment. - A
+persistent or object-storage location for uploaded brochures, if uploads
+are implemented.
+
+``` mermaid
+flowchart LR
+    USER[User Browser] --> FE[Hosted React App]
+    FE --> API[Hosted Node / Express API]
+    FE <--> WS[Socket.IO Endpoint]
+    API --> DB[(MongoDB Atlas)]
+    API --> STORAGE[File / Object Storage]
+    WS <--> API
+```
+
+Deployment checklist: - Configure production environment variables. -
+Restrict CORS to the deployed frontend origin. - Use HTTPS. - Configure
+MongoDB network access and credentials securely. - Ensure the hosting
+environment supports long-lived Socket.IO connections. - Configure file
+storage appropriately if uploads are enabled. - Verify production API
+URLs and socket URLs. - Test authentication, role permissions, and all
+major workflows after deployment.
+
+## 18. Recommended Development Sequence
+
+The sequence below follows the milestones in the project statement.
+
+  -----------------------------------------------------------------------
+  Phase                   Work                    Exit condition
+  ----------------------- ----------------------- -----------------------
+  1\. Requirement         Workflow, wireframes,   Scope and data model
+  analysis and UI         database design, ER     reviewed
+  planning                diagram                 
+
+  2\. Frontend foundation React setup, routing,   Navigable UI with
+                          layout, dashboard and   reusable components
+                          company UI              
+
+  3\. Backend foundation  Express server, MongoDB Core APIs work in
+                          connection, schemas,    Postman
+                          REST CRUD               
+
+  4\. Authentication and  JWT, bcrypt, protected  Role-based access tests
+  authorization           APIs, role checks       pass
+
+  5\. Core business       Contacts, leads,        Main end-to-end account
+  modules                 activity tracking,      workflow works
+                          intent scoring,         
+                          campaigns               
+
+  6\. Advanced core       Analytics, tasks,       Dashboard and
+  modules                 notifications,          notifications use real
+                          Socket.IO               data
+
+  7\. Testing and         API/UI tests, bug       Deployed application
+  deployment              fixes, GitHub,          walkthrough succeeds
+                          deployment, demo        
+  -----------------------------------------------------------------------
+
+### Suggested implementation order inside the core modules
+
+1.  User and role model.
+2.  Company model and CRUD.
+3.  Contact model and company relationship.
+4.  Lead model, assignment, and stage workflow.
+5.  Demonstration website and activity ingestion.
+6.  Idempotent intent scoring.
+7.  Campaign and campaign-account association.
+8.  Task and notification services.
+9.  Dashboard aggregation endpoints.
+10. Socket.IO live updates and final integration.
+
+## 19. Open Decisions to Confirm Before Implementation
+
+The source PS does not completely specify the following details. Record
+decisions in the project README or a technical decision log:
+
+1.  **Registration:** Is public registration enabled, or are users
+    created by Admin?
+2.  **Account ownership:** Can a company have one assigned sales
+    representative, multiple representatives, or only leads assigned
+    individually?
+3.  **Visitor association:** Which demo form or identity mechanism links
+    a visitor to a simulated company?
+4.  **Repeat visit definition:** What exact condition triggers the +10
+    repeated-visit score?
+5.  **Duplicate events:** What identifier makes two tracking submissions
+    the same event?
+6.  **Scoring history:** Are all accepted events scored indefinitely, or
+    is a time window intended?
+7.  **Score recalculation:** Should the company score be rebuilt from
+    the activity collection periodically, in addition to event-time
+    updates?
+8.  **Lead value:** What value field and currency should power revenue
+    pipeline?
+9.  **Campaign attribution:** How are enquiries and converted leads
+    attributed to a campaign?
+10. **Campaign target reached:** What target value/condition triggers
+    this notification?
+11. **Deletion policy:** Which records are archived versus permanently
+    deleted when linked records exist?
+12. **Role boundaries:** What exact company and analytics visibility
+    should each role have?
+
+These are implementation decisions, not reasons to block the initial
+architecture. Choose and document them before implementing the affected
+workflows.
+
+## 20. Final End-to-End System Flow
+
+1.  Admin creates users and assigns roles.
+2.  Potential customer companies are added to MarketPulse.
+3.  Contacts are linked to companies.
+4.  Sales Managers assign accounts/leads; Sales Representatives manage
+    their assigned opportunities.
+5.  The demonstration ERP website records visitor engagement events.
+6.  The backend validates, stores, and deduplicates events.
+7.  The backend intent-scoring service updates the company score and
+    classification.
+8.  High-intent accounts can trigger persisted and real-time
+    notifications.
+9.  Marketing Managers create campaigns and target companies using
+    business criteria.
+10. Sales Representatives manage follow-up tasks and lead progression.
+11. Managers review dashboard metrics and charts computed from MongoDB
+    records.
+
+## 21. Architecture Summary
+
+MarketPulse should be implemented as a modular MERN application with a
+React client, an Express REST API, MongoDB/Mongoose persistence,
+backend-owned business logic, role-aware authorization, and Socket.IO
+notifications. The core design prioritizes traceable account activity,
+duplicate-safe intent scoring, maintainable module boundaries, and
+analytics based on actual database records.
+
+The architecture intentionally keeps AI features as optional extensions
+and respects the educational-project boundaries in the supplied problem
+statement.
