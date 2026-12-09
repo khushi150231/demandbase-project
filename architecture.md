@@ -1,15 +1,5 @@
 # MarketPulse --- System Architecture
 
-> **Document type:** Technical architecture and implementation
-> blueprint\
-> **Project:** MarketPulse --- AI-Powered B2B Sales & Marketing
-> Intelligence Platform\
-> **Architecture basis:** Supplied MarketPulse project statement\
-> **Primary stack required by the PS:** MERN (MongoDB, Express.js,
-> React.js, Node.js)
-
-------------------------------------------------------------------------
-
 ## 1. Executive Summary
 
 MarketPulse is a B2B sales and marketing intelligence platform for
