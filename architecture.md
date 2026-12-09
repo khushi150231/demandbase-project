@@ -101,17 +101,6 @@ if the project supervisor approves it.
                                                   collaboration
   -----------------------------------------------------------------------
 
-### 3.1 Python stack note
-
-The requested role framing was "Python full-stack developer," but the
-supplied problem statement states that students **must use MERN** and
-that the primary architecture must remain MERN. Therefore: -
-**Recommended assignment-compliant implementation:** MERN. - **Python
-alternative:** FastAPI or Django REST Framework could replace
-Express/Node only if the supervisor permits a stack change. That
-alternative is outside the architecture specified here and would no
-longer be a strict MERN submission.
-
 ## 4. High-Level System Architecture
 
 ``` mermaid
