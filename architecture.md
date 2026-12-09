@@ -42,16 +42,7 @@ if the project supervisor approves it.
 9.  Task management and persisted, real-time notifications.
 10. Testing, deployment configuration, and project documentation.
 
-### 2.2 Optional extensions --- not part of the initial core
-
-The project statement lists these as advanced extensions: - AI-powered
-account summaries. - AI sales assistant. - Natural-language company
-search. - Advanced intent scoring. - AI campaign content generation.
-
-These should be implemented only after the core application is working.
-They must not be treated as prerequisites for the first usable release.
-
-### 2.3 Explicit educational-project boundaries
+### 2.2 Explicit educational-project boundaries
 
 -   Visitor-to-company association may use a simulated company identity
     or a demonstration form.
